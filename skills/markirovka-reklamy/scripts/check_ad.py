@@ -14,14 +14,23 @@ import sys
 BAN_FROM = dt.date(2027, 1, 1)
 # С этой даты ФАС не допускает рекламу (разъяснение от 14.12.2026)
 FAS_NAMED = {"telegram": "Telegram", "youtube": "YouTube"}
-# Площадки, которые ФАС относила к ресурсам с ограниченным доступом, по данным СМИ
+# ФАС назвала площадку в марте 2026 года, переходного периода для нее не было
 RESTRICTED = {
     "instagram": "Instagram",
     "facebook": "Facebook",
     "whatsapp": "WhatsApp",
     "vpn": "VPN-сервис",
 }
-PLATFORMS = [*FAS_NAMED, *RESTRICTED, "vk", "dzen", "site", "other"]
+# ФАС в прочитанных разъяснениях не называла, но доступ в России ограничен или под вопросом
+UNCLEAR = {
+    "threads": "Threads",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "discord": "Discord",
+    "viber": "Viber",
+    "signal": "Signal",
+}
+PLATFORMS = [*FAS_NAMED, *RESTRICTED, *UNCLEAR, "vk", "dzen", "site", "other"]
 
 LABEL = re.compile(r"(?:^|[\n.!?(\[|])[ \t]*(?:на правах рекламы|реклама)[ \t]*(?=$|[\n.,:;)\]|])", re.I)
 ERID = re.compile(r"\berid\b[ \t]*[:=\-–—]?[ \t]*(\[[^\]\n]*\]|[^\s&#<>\"'),;]+)?", re.I)
@@ -69,7 +78,10 @@ def check(text, platform="other", date=None):
             add("warning", "platform", f"{name}: переходный период заканчивается 31.12.2026",
                 "разъяснение ФАС от 14.12.2026")
     elif platform in RESTRICTED:
-        add("error", "platform", f"{RESTRICTED[platform]}: ФАС относила площадку к ресурсам, где реклама запрещена",
+        add("error", "platform", f"{RESTRICTED[platform]}: реклама запрещена уже сейчас, переходного периода нет",
+            "ч. 10.7 ст. 5 закона № 38-ФЗ, разъяснения ФАС от 10 и 25.03.2026")
+    elif platform in UNCLEAR:
+        add("warning", "platform", f"{UNCLEAR[platform]}: проверьте, ограничен ли доступ в России. Если да, реклама запрещена",
             "ч. 10.7 ст. 5 закона № 38-ФЗ")
 
     if not LABEL.search(text):

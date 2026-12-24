@@ -65,6 +65,14 @@ class CheckAd(unittest.TestCase):
     def test_restricted(self):
         self.assertEqual(codes(GOOD, "instagram", dt.date(2026, 12, 1)), ["platform"])
 
+    def test_no_grace_period(self):
+        for p in ("facebook", "whatsapp", "vpn"):
+            self.assertEqual(codes(GOOD, p, dt.date(2026, 12, 24)), ["platform"], p)
+
+    def test_unclear_platform_warns(self):
+        self.assertEqual(codes(GOOD, "linkedin"), [])
+        self.assertEqual(codes(GOOD, "linkedin", level="warning"), ["platform"])
+
     def test_test_token_warns(self):
         self.assertEqual(codes(GOOD.replace("2Vtzq8AbCd12", "2VtzqTestAb12"), level="warning"), ["erid"])
 
